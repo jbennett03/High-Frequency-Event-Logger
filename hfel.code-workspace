@@ -1,0 +1,36 @@
+{
+  "folders": [
+    { "name": "hfel (root)", "path": "." }
+  ],
+  "settings": {
+    "go.toolsManagement.autoUpdate": true,
+    "go.useLanguageServer": true,
+    "go.lintTool": "golangci-lint",
+    "go.lintOnSave": "package",
+    "go.formatTool": "goimports",
+    "go.testFlags": ["-race", "-count=1"],
+    "editor.formatOnSave": true,
+    "[go]": { "editor.defaultFormatter": "golang.go" },
+    "editor.rulers": [100],
+    "files.exclude": {
+      "**/bin": true,
+      "**/*.test": true,
+      "**/cpu.prof": true,
+      "**/mem.prof": true
+    },
+    "files.associations": {
+      "docker-compose*.yml": "dockercompose",
+      "*.proto": "proto3"
+    }
+  },
+  "extensions": {
+    "recommendations": [
+      "golang.go",
+      "zxh404.vscode-proto3",
+      "ms-azuretools.vscode-docker",
+      "redhat.vscode-yaml",
+      "eamodio.gitlens",
+      "humao.rest-client"
+    ]
+  }
+}

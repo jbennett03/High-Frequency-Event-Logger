@@ -1,0 +1,73 @@
+version: "3.9"
+
+services:
+  hfel-server:
+    build:
+      context: .
+      dockerfile: deployments/docker/Dockerfile.server
+    ports:
+      - "9000:9000/udp"   # Event ingestion
+      - "9090:9090"        # Prometheus metrics
+    environment:
+      - SERVER_UDP_ADDR=0.0.0.0:9000
+      - SERVER_RECEIVER_WORKERS=4
+      - SERVER_RAW_CHAN_SIZE=65536
+      - BUFFER_DECODE_WORKERS=8
+      - ORDERING_ALLOWED_LATENESS=500ms
+      - ORDERING_WINDOW_SIZE=1s
+      - STORAGE_TYPE=memory
+      - METRICS_ADDR=0.0.0.0:9090
+    restart: unless-stopped
+    ulimits:
+      nofile:
+        soft: 65536
+        hard: 65536
+
+  prometheus:
+    image: prom/prometheus:v2.51.0
+    ports:
+      - "9091:9090"
+    volumes:
+      - ./deployments/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --web.enable-lifecycle
+    depends_on:
+      - hfel-server
+
+  grafana:
+    image: grafana/grafana:10.4.1
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+      - GF_AUTH_ANONYMOUS_ENABLED=true
+    volumes:
+      - ./deployments/grafana/provisioning:/etc/grafana/provisioning:ro
+      - grafana_data:/var/lib/grafana
+    depends_on:
+      - prometheus
+
+  # Load generator — spins up producers against the server
+  load-gen:
+    build:
+      context: .
+      dockerfile: deployments/docker/Dockerfile.client
+    environment:
+      - HFEL_ADDR=hfel-server:9000
+    command: >
+      --addr=hfel-server:9000
+      --producers=20
+      --rate=5000
+      --ooo=0.05
+      --dup=0.02
+      --skew-ms=100
+      --duration=5m
+    depends_on:
+      - hfel-server
+    profiles:
+      - loadtest
+
+volumes:
+  grafana_data:

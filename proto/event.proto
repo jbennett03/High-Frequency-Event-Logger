@@ -1,0 +1,39 @@
+syntax = "proto3";
+
+package hfel.v1;
+
+option go_package = "github.com/yourorg/hfel/internal/proto";
+
+// Event is the fundamental unit sent over UDP from any producer.
+message Event {
+  // Globally unique ID for deduplication
+  string  event_id       = 1;
+  // Producer-assigned monotonic sequence number (per producer)
+  uint64  seq            = 2;
+  // Producer's wall-clock timestamp (nanoseconds since Unix epoch)
+  int64   event_time_ns  = 3;
+  // Ingestion timestamp set by the receiver (nanoseconds since Unix epoch)
+  int64   recv_time_ns   = 4;
+  // Logical producer identifier
+  string  producer_id    = 5;
+  // Application-level topic / stream
+  string  topic          = 6;
+  // Arbitrary payload bytes
+  bytes   payload        = 7;
+  // Key used for ordering within a partition
+  string  partition_key  = 8;
+}
+
+// EventBatch allows producers to send multiple events in a single UDP datagram.
+message EventBatch {
+  repeated Event events = 1;
+}
+
+// AckBatch is the optional server-to-producer acknowledgement (sent over UDP).
+message AckBatch {
+  string  producer_id = 1;
+  // Highest contiguous sequence number the server has committed
+  uint64  committed_seq = 2;
+  // List of sequence numbers the server is missing (NACK)
+  repeated uint64 missing_seqs = 3;
+}

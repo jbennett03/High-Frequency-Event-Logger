@@ -1,0 +1,28 @@
+server:
+  udp_addr: "0.0.0.0:9000"
+  receiver_workers: 4
+  raw_chan_size: 65536
+  udp_read_buf: 8388608   # 8 MiB
+  max_datagram_bytes: 65507
+  send_acks: false
+
+buffer:
+  ring_size: 16384
+  decode_workers: 8
+  order_workers: 4
+
+ordering:
+  allowed_lateness: "500ms"
+  window_size: "1s"
+  watermark_interval: "100ms"
+  max_producer_buffer: 8192
+  dedup_cache_size: 131072   # 2^17
+
+storage:
+  type: "memory"            # noop | memory | file
+  path: "/tmp/hfel-events.ndjson"
+  flush_batch_size: 4096
+
+metrics:
+  addr: "0.0.0.0:9090"
+  snapshot_interval: "1s"

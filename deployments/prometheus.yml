@@ -1,0 +1,9 @@
+global:
+  scrape_interval: 5s
+  evaluation_interval: 5s
+
+scrape_configs:
+  - job_name: hfel
+    static_configs:
+      - targets: ['hfel-server:9090']
+    metrics_path: /metrics
